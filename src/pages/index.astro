@@ -18,6 +18,8 @@ const CLOSED = true;
 const NOTICE_URL = ''; // the notice post's URL on The Creative Panel, once it's live
 
 const STORY_URL = 'https://joelgreen.studio/blog/18594895/'; // Hearth, Part 1
+// Newsletter sign-ups go to the blog's newsletter (services/api /subscribers, EcoSend), tagged as from this site
+const API = (import.meta.env.PUBLIC_API_URL ?? 'https://api.joelgreen.studio').replace(/\/$/, '');
 const title = 'The Emberstone Bakery | Witch-owned bakery in Tanner, North Carolina';
 const description = 'A witch-owned bakery in Tanner, North Carolina: hearth-baked bread, fall pies, cinnamon rolls and coffee by the pot, out of two old cast-iron ovens.';
 
@@ -177,6 +179,7 @@ const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9
 					<a href="#orders">Orders</a>
 					<a href="#witch">Our witch</a>
 					<a href="#visit">Visit</a>
+					<a href="#letters">Letters</a>
 				</nav>
 				<a class="btn btn--primary top__cta" href={CLOSED ? "#notice" : "#pies"}>{CLOSED ? "Read our notice" : "Order a pie"}</a>
 			</div>
@@ -435,6 +438,25 @@ const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9
 					</div>
 				</div>
 			</section>
+			<!-- Newsletter: the bakery's news and new parts of the serial, through Joel's newsletter -->
+			<section id="letters" class="letters" aria-labelledby="letters-h">
+				<div class="wrap letters__in">
+					<div class="letters__text">
+						<p class="hand letters__hand">Stay tuned</p>
+						<h2 id="letters-h">Letters from the Emberstone</h2>
+						<p>News from the bakery and every new part of the story, in one email a month from Joel Green. When the wand is mended, you'll hear first.</p>
+					</div>
+					<form class="letters__form" data-newsletter data-api={API} novalidate>
+						<label for="letters-email">Email</label>
+						<div class="letters__row">
+							<input id="letters-email" name="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com" />
+							<button type="submit" class="btn btn--glow">Subscribe</button>
+						</div>
+						<p class="letters__status" role="status" data-newsletter-status hidden></p>
+						<p class="letters__fine">One email a month. Unsubscribe anytime. See the <a href="https://joelgreen.studio/privacy/">privacy policy</a>.</p>
+					</form>
+				</div>
+			</section>
 		</main>
 
 		<footer class="foot">
@@ -671,6 +693,27 @@ const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9
 			.orders__how { margin: 1.75rem 0 0; font-size: 18px; color: var(--ink-2); }
 			.orders__how b { color: var(--ink); }
 
+			/* Newsletter */
+			.letters { background: var(--night); color: var(--cream); padding-block: 5rem; position: relative; overflow: hidden; border-top: 1px solid rgba(255, 248, 239, .08); }
+			.letters__in { display: grid; gap: 2.5rem; align-items: end; }
+			@media (min-width: 900px) { .letters__in { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+			.letters__text { display: grid; gap: .9rem; }
+			.letters__hand { color: var(--cyan); }
+			.letters h2 { font-size: clamp(34px, 4vw, 52px); line-height: 1.04; font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.letters__text p:last-child { margin: 0; font-size: 19px; color: rgba(255, 248, 239, .88); max-width: 46ch; }
+			.letters__form { display: grid; gap: .6rem; }
+			.letters__form label { font-weight: 600; font-size: 15px; }
+			.letters__row { display: flex; flex-wrap: wrap; gap: .6rem; }
+			.letters__row input { flex: 1 1 240px; min-height: 52px; padding: 0 1.1rem; border-radius: 999px; border: 2px solid rgba(255, 248, 239, .35); background: rgba(255, 248, 239, .06); color: var(--cream); font: 500 17px/1 var(--font-text); }
+			.letters__row input::placeholder { color: rgba(255, 248, 239, .5); }
+			.letters__row input:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; border-color: transparent; }
+			.letters__row .btn { min-height: 52px; }
+			.letters__status { margin: .2rem 0 0; font-weight: 600; }
+			.letters__status[data-ok="true"] { color: var(--cyan); }
+			.letters__status[data-ok="false"] { color: var(--fuchsia); }
+			.letters__fine { margin: 0; font-size: 14px; color: rgba(255, 248, 239, .72); }
+			.letters__fine a { color: inherit; }
+
 			/* Our witch */
 			.witch { background: var(--ink); color: var(--cream); padding-block: 5.5rem; position: relative; overflow: hidden; }
 			.witch__in { display: grid; gap: 2.5rem; align-items: center; }
@@ -718,6 +761,34 @@ const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9
 			.foot__legal a { display: inline-flex; align-items: center; min-height: 44px; }
 		</style>
 		<script>
+			// Newsletter: POST { email, source } to the API's /subscribers (EcoSend double opt-in)
+			for (const form of document.querySelectorAll('form[data-newsletter]')) {
+				const status = form.querySelector('[data-newsletter-status]');
+				const say = (msg, ok) => { status.textContent = msg; status.dataset.ok = String(ok); status.hidden = false; };
+				form.addEventListener('submit', async (e) => {
+					e.preventDefault();
+					const email = String(new FormData(form).get('email') ?? '').trim();
+					if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Write an email address with an @, like name@example.com.', false);
+					const btn = form.querySelector('button');
+					btn.disabled = true;
+					say('Sending…', true);
+					try {
+						const res = await fetch(`${form.dataset.api}/subscribers`, {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify({ email, source: location.pathname }),
+						});
+						if (!res.ok) throw new Error();
+						const data = await res.json().catch(() => ({}));
+						form.reset();
+						say(data.confirmEmail ? 'Almost there! Check your inbox and click the link to confirm.' : "You're on the list. We'll write when there's news from the bakery.", true);
+					} catch {
+						say('Something went wrong. Please try again in a moment.', false);
+					} finally {
+						btn.disabled = false;
+					}
+				});
+			}
 			// The feed: a pause/play button (the strip also pauses on hover and focus, in CSS)
 			for (const btn of document.querySelectorAll('[data-feed-toggle]')) {
 				const feed = btn.closest('.carousel').querySelector('.feed');
