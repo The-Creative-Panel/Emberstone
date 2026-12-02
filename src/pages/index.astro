@@ -138,6 +138,26 @@ const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={new URL('/img/hearth.jpg', Astro.site)} />
 		<meta name="twitter:card" content="summary_large_image" />
+		<!-- Analytics (Google Consent Mode v2, then Tag Manager GTM-NZGNGL9F for GA4). Same consent rules as
+		     joelgreen.studio: in the EEA, UK and Switzerland analytics stays off (cookieless pings only),
+		     elsewhere it's on unless the browser sends Global Privacy Control. No ads. Live domain only. -->
+		<script is:inline>
+			(function () {
+				if (location.hostname !== "emberstone.joelgreen.studio") return;
+				window.dataLayer = window.dataLayer || [];
+				window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+				var gpc = navigator.globalPrivacyControl === true;
+				var optIn = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE","GB","CH"];
+				gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied", region: optIn });
+				gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: gpc ? "denied" : "granted" });
+				gtag("js", new Date());
+				dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+				var s = document.createElement("script");
+				s.async = true;
+				s.src = "https://www.googletagmanager.com/gtm.js?id=GTM-NZGNGL9F";
+				document.head.appendChild(s);
+			})();
+		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&family=Figtree:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
@@ -470,7 +490,7 @@ const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9
 					<a class="link link--light" href={STORY_URL}>Read Hearth on The Creative Panel →</a>
 				</p>
 				<p class="hand foot__spell">Opened this with “Speculum Aperi”? Welcome, friend. Say hi to Denover for us.</p>
-				<p class="foot__legal">© 2026 Joel Green · <a href="/credits/">Photographs via Pexels and Wikimedia Commons</a></p>
+				<p class="foot__legal">© 2026 Joel Green · <a href="https://joelgreen.studio/privacy/">Privacy</a> · <a href="/credits/">Photographs via Pexels and Wikimedia Commons</a></p>
 			</div>
 		</footer>
 
