@@ -1,0 +1,741 @@
+---
+// The Emberstone Bakery: a witch-owned bakery in Tanner, North Carolina (from "Hearth").
+// From the story (Part 1): Sarah Beth, the witch who runs it; generations of baking in the walls;
+// two cast-iron ovens and an open-flame stove lit with one word, "Hearth"; the rosewood-and-holly
+// wand; knives and whisks that wash themselves; Jim's Emberstone special; the pumpkin pastry;
+// Candy Roaster squash (in Sarah's Pumpkin Delights); broomstick and football cookies.
+// From "Closed Until Further Notice" (Dec 2, 2026): Sarah's Pumpkin Delights (the fall special);
+// the Beth family wand, from Ireland, two centuries on December 17; Eddy Caine mending it at
+// Wands and Plugs on Oak Street; the QR spell "Speculum Aperi".
+// Invented for the site (not in the story yet): every price, the hours, the other menu items
+// and their names. Change them freely.
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+
+// Closed while the family wand is mended (the notice on the door, Dec 2, 2026).
+// Set to false when the bakery reopens in the story: the ribbon, the hero and the hours switch back.
+const CLOSED = true;
+const NOTICE_URL = ''; // the notice post's URL on The Creative Panel, once it's live
+
+const STORY_URL = 'https://joelgreen.studio/blog/18594895/'; // Hearth, Part 1
+const title = 'The Emberstone Bakery | Witch-owned bakery in Tanner, North Carolina';
+const description = 'A witch-owned bakery in Tanner, North Carolina: hearth-baked bread, fall pies, cinnamon rolls and coffee by the pot, out of two old cast-iron ovens.';
+
+// The menu board. charmed: finished with a little magic (marked with a star on the board)
+// diet: V vegan, GF gluten-free (on request where noted), N contains nuts
+type Item = { name: string; note?: string; price: string; charmed?: boolean; diet?: ('V' | 'GF' | 'N')[] };
+const MENU: { group: string; items: Item[] }[] = [
+	{
+		group: 'Breakfast',
+		items: [
+			{ name: 'The Emberstone Special', note: 'Egg and bacon sandwich, black coffee', price: '7.50' },
+			{ name: 'Hearthfire biscuit', note: 'Sausage and sharp cheddar', price: '5.25' },
+			{ name: 'Morning bun', note: 'Orange zest, brown sugar, pecans', price: '3.75', diet: ['N'] },
+		],
+	},
+	{
+		group: 'From the ovens',
+		items: [
+			{ name: 'Hearthfire sourdough', note: 'The whole loaf', price: '8.00', charmed: true, diet: ['V'] },
+			{ name: 'Honey oat loaf', price: '7.00' },
+			{ name: 'Cast-iron cornbread', note: 'By the wedge, gluten-free on request', price: '3.25', diet: ['GF'] },
+		],
+	},
+	{
+		group: 'Sweets',
+		items: [
+			{ name: 'Cinnamon spell rolls', price: '4.25', charmed: true },
+						{ name: 'Broomstick cookies', note: 'Iced by hand', price: '2.50' },
+			{ name: 'Football cookies', note: 'Game days', price: '2.50' },
+		],
+	},
+	{
+		group: 'Fall specials',
+		items: [
+			{ name: "Sarah's Pumpkin Delights", note: 'Candy Roaster squash in sticky little pastry pumpkins', price: '5.50', charmed: true },
+			{ name: 'Pumpkin pie', note: 'By the slice', price: '4.75' },
+			{ name: 'Bewitched apple pie', note: 'By the slice, cinnamon lattice', price: '4.75', charmed: true },
+			{ name: 'Whole pies', note: 'Pumpkin or bewitched apple, order a day ahead', price: '24.00' },
+		],
+	},
+	{
+		group: 'To drink',
+		items: [
+			{ name: 'Coffee by the pot', note: 'Black, unless you say otherwise', price: '2.25', diet: ['V', 'GF'] },
+			{ name: 'Ember latte', note: 'Cinnamon and brown sugar', price: '4.75', charmed: true },
+			{ name: 'Cauldron cider', note: 'Hot, spiced, mulled on the open flame', price: '3.75', charmed: true, diet: ['V', 'GF'] },
+		],
+	},
+	{
+		group: 'For your familiar',
+		items: [{ name: 'Familiar treats', note: 'Biscuits for dogs and cats', price: '1.50', charmed: true }],
+	},
+];
+
+const FRESH = [
+	{ name: 'Hearthfire sourdough', img: '/img/photo-f62280658-960.webp', alt: 'Crusty loaves of bread cooling in rows' },
+	{ name: 'Cinnamon spell rolls', img: '/img/photo-f10302229-960.webp', alt: 'A tray of cinnamon sugar rolls fresh from the oven' },
+	{ name: 'Pumpkin pie', img: '/img/photo-f18896940-960.webp', alt: 'A slice of pumpkin pie with a fluted crust' },
+	{ name: 'Bewitched apple pie', img: '/img/photo-f179284252-960.webp', alt: 'A whole apple pie with a cinnamon-dusted lattice crust' },
+];
+
+// "From our feed" carousel: photos as the bakery would post them on social media.
+// The events are invented for the site, except the 200th birthday on December 17 (from the notice).
+const SLIDES = [
+	{ img: '/img/photo-f10302229-960.webp', alt: 'A tray of cinnamon sugar rolls fresh from the oven', caption: 'First tray of cinnamon spell rolls, out at 6:30 sharp.' },
+	{ img: '/img/photo-f194319884-960.webp', alt: 'Hands kneading bread dough on a floured table', caption: 'Magic lights the ovens. The kneading we still do by hand.' },
+	{ img: '/img/photo-f199659563-960.webp', alt: 'Children cutting shapes out of rolled cookie dough', caption: 'Cookie decorating Saturday! Broomsticks and footballs everywhere.' },
+	{ img: '/img/photo-f179284252-960.webp', alt: 'A whole apple pie with a cinnamon-dusted lattice crust', caption: 'Bewitched apple, fresh lattice. Whole pies a day ahead.' },
+	{ img: '/img/photo-f24902346-960.webp', alt: 'A cup of black coffee in a blue and white china cup', caption: 'Pot is on. Black, unless you say otherwise.' },
+	{ img: '/img/photo-f23334231-960.webp', alt: 'A birthday cake covered in lit candles', caption: 'Two hundred years on December 17. Cake for the whole town.' },
+	{ img: '/img/photo-f62280658-960.webp', alt: 'Crusty loaves of bread cooling in rows', caption: 'Hearthfire sourdough, still warm. Go, go, go.' },
+	{ img: '/img/photo-f18896940-960.webp', alt: 'A slice of pumpkin pie with a fluted crust', caption: 'Thanksgiving pie pickup list is filling up.' },
+	{ img: '/img/hearth.jpg', alt: 'Bread and pastries on the counter of a small bakery', caption: 'Case is full, TV is on the morning news. Come on in.' },
+];
+
+// The daily bake: when each tray comes out (invented for the site)
+const BAKE = [
+	{ time: '6:30', what: 'Hearthfire sourdough', also: 'and the coffee pot' },
+	{ time: '7:15', what: 'Cinnamon spell rolls' },
+	{ time: '8:00', what: "Sarah's Pumpkin Delights", also: 'in season' },
+	{ time: '9:00', what: 'Pumpkin and bewitched apple pies' },
+	{ time: '11:00', what: 'Cast-iron cornbread' },
+];
+
+// Custom orders: cakes, holidays and by the dozen (prices invented for the site)
+const ORDERS = [
+	{ title: 'Birthday cakes', line: 'Two layers, any flavor on the menu, your name piped on top. Two days\' notice.', price: 'from $38' },
+	{ title: 'Holiday pies', line: 'Whole pumpkin or bewitched apple for the table. Order a day ahead.', price: '$24 each' },
+	{ title: 'By the dozen', line: 'Half a dozen broomstick cookies, or a dozen cinnamon spell rolls for the office.', price: '$13 / $45' },
+	{ title: 'Gift boxes', line: 'Any mix from the case, boxed and tied with twine, with a hand-written tag.', price: 'add $3' },
+];
+
+// Assumed hours (the story says only that she opens in the early dark)
+const HOURS = [
+	{ days: 'Tuesday to Saturday', time: '6:30 am to 2 pm' },
+	{ days: 'Sunday', time: '7 am to noon' },
+	{ days: 'Monday', time: 'Closed: the ovens rest' },
+];
+
+const star = 'M12 0c.8 6.5 5.5 11.2 12 12-6.5.8-11.2 5.5-12 12-.8-6.5-5.5-11.2-12-12C6.5 11.2 11.2 6.5 12 0Z';
+const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9 3.8-7.7.2 2.4 1.2 4.1 3.1 4.9C14.5 10.3 14.3 6.6 16 3Z';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta name="theme-color" content="#24182a" />
+		<link rel="canonical" href={new URL('/', Astro.site)} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={new URL('/img/hearth.jpg', Astro.site)} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..700,0..100,0..1;1,9..144,400..700,0..100,0..1&family=Figtree:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+	</head>
+	<body>
+		<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+			<defs><linearGradient id="ember-grad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee" /><stop offset="1" stop-color="#f0abfc" /></linearGradient></defs>
+		</svg>
+		<a class="skip-link" href="#main">Skip to content</a>
+
+		{
+			CLOSED ? (
+				<div class="ribbon ribbon--notice" role="note">
+					<p class="wrap">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>
+						Closed until further notice while our family wand is mended. <a href="#notice">Read our notice</a>
+					</p>
+				</div>
+			) : (
+				<div class="ribbon">
+					<p class="wrap">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>
+						Ovens lit at 6:30 &nbsp;·&nbsp; Whole pumpkin and bewitched apple pies, order a day ahead
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg>
+					</p>
+				</div>
+			)
+		}
+
+		<header class="top">
+			<div class="wrap top__in">
+				<a href="/" class="brand" aria-label="The Emberstone Bakery, home">
+					<Logo live />
+					<span class="brand__name"><small>The</small> Emberstone Bakery</span>
+				</a>
+				<nav aria-label="Main" class="top__nav">
+					<a href="#menu">Menu</a>
+					<a href="#pies">Pies</a>
+					<a href="#orders">Orders</a>
+					<a href="#witch">Our witch</a>
+					<a href="#visit">Visit</a>
+				</nav>
+				<a class="btn btn--primary top__cta" href={CLOSED ? "#notice" : "#pies"}>{CLOSED ? "Read our notice" : "Order a pie"}</a>
+			</div>
+			<!-- The shop's striped awning, scalloped along its edge -->
+			<div class="awning" aria-hidden="true"></div>
+		</header>
+
+		<main id="main">
+			<!-- Hero: night-plum, stars, the shop in an arched window -->
+			<section class="hero" aria-labelledby="hero-h">
+				<div class="sky" aria-hidden="true">
+					{[[6, 18, 14], [22, 70, 9], [44, 8, 11], [58, 88, 16], [72, 30, 8], [86, 62, 12], [93, 14, 10], [35, 46, 7]].map(([x, y, s], i) => (
+						<svg class="twinkle" style={`left:${x}%;top:${y}%;width:${s}px;animation-delay:${i * 0.6}s`} viewBox="0 0 24 24"><path d={star} /></svg>
+					))}
+				</div>
+				<div class="wrap hero__in">
+					<div class="hero__text rise">
+						<p class="hand">Bewitching Tanner since December 17, 1826</p>
+						<h1 id="hero-h">A witch-owned bakery in Tanner, North Carolina</h1>
+						<p class="hero__lead">Hearth-baked bread, fall pies and cinnamon spell rolls out of two old cast-iron ovens. A little magic in the kitchen, and coffee on before the sun.</p>
+						<div class="hero__actions">
+							<a class="btn btn--glow" href="#menu">See the menu <span aria-hidden="true">→</span></a>
+							<a class="btn btn--line" href="#visit">Hours and visit</a>
+						</div>
+						{CLOSED ? <p class="open open--closed"><span class="open__dot" aria-hidden="true"></span>Closed until further notice</p> : <p class="open"><span class="open__dot" aria-hidden="true"></span>Open Tuesday to Sunday from early morning</p>}
+					</div>
+					<figure class="hero__photo rise rise--late">
+						<img src="/img/hearth.jpg" alt="Bread and pastries on the counter of a small bakery in warm morning light" width="1400" height="2100" fetchpriority="high" />
+						<figcaption class="badge" aria-hidden="true"><span class="hand">Two centuries on</span><b>December 17</b></figcaption>
+						<svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+							<defs><path id="stamp-ring" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
+							<circle cx="60" cy="60" r="57" />
+							<g class="stamp__ring"><text><textPath href="#stamp-ring" startOffset="0">BAKED FRESH DAILY · TANNER, N.C. · </textPath></text></g>
+							<text x="60" y="56" text-anchor="middle" class="stamp__big">EST.</text>
+							<text x="60" y="76" text-anchor="middle" class="stamp__big">1826</text>
+						</svg>
+					</figure>
+				</div>
+			</section>
+
+			<!-- The notice on the door (Joel's words, from "Closed Until Further Notice") -->
+			{
+				CLOSED && (
+					<section id="notice" class="notice wrap" aria-labelledby="notice-h">
+						<div class="notice__card">
+							<h2 id="notice-h" class="notice__hi">Dear beloved customers,</h2>
+							<p>Due to recent events, the Emberstone Bakery is currently closed until further notice. We apologize for the delay on our seasonal, and very popular, Sarah's Pumpkin Delights this Thanksgiving. We know a lot of people of all abilities were looking forward to it.</p>
+							<p>The Beth Family wand, which has been used in many generations from across the pond from Ireland, has not only bewitched this little bakery but the hearts of the community for two centuries this coming December 17th. It is currently being mended at <b>Wands and Plugs</b> by our local wandsmith, Eddy Caine, down on Oak Street. If you need anything mended or fixed, Eddy is your guy!</p>
+							{NOTICE_URL && <p><a class="link" href={NOTICE_URL}>Read the notice on The Creative Panel →</a></p>}
+						</div>
+					</section>
+				)
+			}
+
+			<!-- The daily bake: tray times, like the chalk list by the register -->
+			<section class="bake wrap" aria-labelledby="bake-h">
+				<div class="bake__head">
+					<p class="label">{CLOSED ? 'Our usual bake' : "Today's bake"}</p>
+					<h2 id="bake-h">Out of the oven, tray by tray</h2>
+				</div>
+				<ol class="bake__list" role="list">
+					{BAKE.map((b) => (
+						<li class="bake__item">
+							<span class="tag tag--time">{b.time}</span>
+							<span class="bake__what">{b.what}{b.also && <span class="bake__also"> {b.also}</span>}</span>
+						</li>
+					))}
+					<li class="bake__item bake__item--end"><span class="hand">…and until they're gone.</span></li>
+				</ol>
+			</section>
+
+			<!-- Fresh from the hearth -->
+			<section class="fresh wrap" aria-labelledby="fresh-h">
+				<div class="head">
+					<p class="label">Fresh from the hearth</p>
+					<h2 id="fresh-h">What comes out of our ovens</h2>
+				</div>
+				<ul class="fresh__grid" role="list">
+					{
+						FRESH.map((f) => (
+							<li>
+								<a href="#menu" class="fresh__item">
+									<span class="fresh__photo"><img src={f.img} alt={f.alt} width="960" height="640" loading="lazy" /></span>
+									<span class="fresh__name">{f.name}</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<!-- The menu board -->
+			<section id="menu" class="board" aria-labelledby="menu-h">
+				<div class="wrap">
+					<div class="board__head">
+						<h2 id="menu-h">The menu</h2>
+						<p class="hand board__note">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d={star} /></svg> marks the charmed ones
+						</p>
+						<p class="board__legend">
+							<span><abbr class="diet">V</abbr> vegan</span>
+							<span><abbr class="diet">GF</abbr> gluten-free</span>
+							<span><abbr class="diet">N</abbr> contains nuts</span>
+							<span class="hand board__newt">No eye of newt, ever.</span>
+						</p>
+					</div>
+					<div class="board__cols">
+						{
+							MENU.map((g) => (
+								<div class="board__group">
+									<h3>{g.group}</h3>
+									<ul role="list">
+										{g.items.map((it) => (
+											<li class="row">
+												<span class="row__name">
+													{it.name}
+													{it.charmed && (
+														<svg class="row__star" viewBox="0 0 24 24" role="img" aria-label="charmed">
+															<path d={star} />
+														</svg>
+													)}
+												</span>
+												{it.diet && (
+														<span class="row__diet">
+															{it.diet.map((d) => (
+																<abbr class="diet" title={d === 'V' ? 'Vegan' : d === 'GF' ? 'Gluten-free' : 'Contains nuts'}>{d}</abbr>
+															))}
+														</span>
+													)}
+													<span class="row__dots" aria-hidden="true" />
+												<span class="row__price">${it.price}</span>
+												{it.note && <span class="row__note">{it.note}</span>}
+											</li>
+										))}
+									</ul>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</section>
+
+			<!-- Order a pie -->
+			<section id="pies" class="pies wrap" aria-labelledby="pies-h">
+				<figure class="pies__photo">
+					<img src="/img/photo-f43577854-960.webp" alt="Slices of pumpkin bread with walnuts" width="960" height="640" loading="lazy" class="pies__img--photo" />
+				</figure>
+				<div class="pies__text">
+					<p class="label">Our fall special</p>
+					<h2 id="pies-h">Sarah's Pumpkin Delights</h2>
+					<p>Made from Candy Roaster squash, the old mountain squash, cooked down the morning they're baked and folded into bright, rich pastry pressed into sticky little pumpkins. Seasonal, and very popular.</p>
+					{CLOSED && <p class="delay"><b>Delayed this Thanksgiving.</b> They'll be back on the counter as soon as the family wand is mended. We know a lot of people of all abilities were looking forward to them.</p>}
+					<p class="pies__price"><span>Each</span> $5.50</p>
+					<p class="pies__also">Whole pumpkin and bewitched apple pies, $24, order a day ahead at the counter.</p>
+				</div>
+			</section>
+
+			<!-- Around the Emberstone: food, the bakery and town events, as a swipeable carousel -->
+			<section class="carousel" aria-labelledby="around-h">
+				<div class="wrap carousel__head">
+					<div>
+						<p class="label">#EmberstoneBakery</p>
+						<h2 id="around-h">From our feed</h2>
+					</div>
+					<button type="button" class="feed__toggle" aria-pressed="false" data-feed-toggle>
+						<span class="feed__icon" aria-hidden="true"></span><span data-feed-label>Pause</span>
+					</button>
+				</div>
+				<!-- The strip loops: the list twice, the second copy hidden from screen readers and the keyboard.
+				     It pauses on hover, on focus and with the button; with reduced motion it sits still and scrolls by hand. -->
+				<div class="feed">
+					<div class="feed__belt">
+						{
+							[0, 1].map((copy) => (
+								<ul class="feed__list" role="list" aria-hidden={copy === 1 ? 'true' : undefined}>
+									{SLIDES.map((sl) => (
+										<li class="post" tabindex={copy === 1 ? -1 : 0}>
+											<img src={sl.img} alt={copy === 1 ? '' : sl.alt} width="960" height="960" decoding="async" />
+											<p class="post__cap">{sl.caption}</p>
+										</li>
+									))}
+								</ul>
+							))
+						}
+					</div>
+				</div>
+			</section>
+
+			<!-- Custom orders: cakes, holiday pies, by the dozen, gift boxes -->
+			<section id="orders" class="orders wrap" aria-labelledby="orders-h">
+				<div class="head">
+					<p class="label">Custom orders</p>
+					<h2 id="orders-h">Cakes, pies and boxes by the dozen</h2>
+				</div>
+				<ul class="orders__grid" role="list">
+					{ORDERS.map((o) => (
+						<li class="order">
+							<span class="tag tag--price">{o.price}</span>
+							<h3>{o.title}</h3>
+							<p>{o.line}</p>
+						</li>
+					))}
+				</ul>
+				<p class="orders__how"><b>Order at the counter.</b> Tell Sarah what it's for, and she'll tell you when to pick it up.</p>
+			</section>
+
+			<!-- Our witch -->
+			<section id="witch" class="witch" aria-labelledby="witch-h">
+				<div class="wrap witch__in">
+					<div class="witch__text">
+						<p class="label label--light">Our witch</p>
+						<h2 id="witch-h">Sarah lights the ovens with one word</h2>
+						<p>The Emberstone has been in the Beth family for generations, and the smell of warm sugar and bread is baked into the walls. Sarah opens up in the early dark, ties on her apron and takes the family wand from its stand on the island: rosewood and holly, carried over from Ireland, and on December 17 it will have bewitched this bakery for two centuries.</p>
+						<p class="spell" data-flare aria-label="Hearth">“Hearth!”</p>
+						<p>The stove whistles awake and the two cast-iron ovens groan to life. The knives and whisks wash themselves. And she still kneads every loaf by hand, because the baking is the part she loves.</p>
+					</div>
+					<figure class="witch__photo">
+						<img src="/img/photo-f24902346-960.webp" alt="A cup of black coffee in a blue and white china cup" width="960" height="720" loading="lazy" />
+					</figure>
+				</div>
+			</section>
+
+			<!-- The house special -->
+			<section class="special wrap" aria-labelledby="special-h">
+				<figure class="special__photo">
+					<img src="/img/photo-f23107920-960.webp" alt="An egg and bacon sandwich on toasted bread" width="960" height="636" loading="lazy" />
+				</figure>
+				<div class="special__text">
+					<p class="label">What the regulars order</p>
+					<h2 id="special-h">The Emberstone Special</h2>
+					<p>An egg and bacon sandwich and a cup of black coffee from the pot, $7.50. Farmers come in for it before the sun's fully up, and some leave exact change without asking the total.</p>
+					<p class="hand special__aside">Ask for it with a little sweetness in it.</p>
+				</div>
+			</section>
+
+			<!-- Visit -->
+			<section id="visit" class="visit" aria-labelledby="visit-h">
+				<div class="wrap visit__in">
+					<div>
+						<p class="label">Visit</p>
+						<h2 id="visit-h">Find us in Tanner</h2>
+						<p class="visit__place">Tanner,<br />North Carolina</p>
+						<p class="visit__how">Look for our name painted on the front window. Ring the bell on the counter if we're elbow-deep in dough.</p>
+					</div>
+					<div class="hours">
+						<h3>Hours</h3>
+						{CLOSED && <p class="hours__closed">Closed until further notice. These are our usual hours.</p>}
+						<dl>
+							{HOURS.map((h) => (
+								<div class="hours__row">
+									<dt>{h.days}</dt>
+									<dd>{h.time}</dd>
+								</div>
+							))}
+						</dl>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="foot">
+			<div class="wrap foot__in">
+				<div class="foot__brand">
+					<Logo />
+					<span>The Emberstone Bakery</span>
+				</div>
+				<p class="foot__story">
+					The Emberstone Bakery is a fictional bakery from <i>Hearth</i>, a story by Joel Green.
+					<a class="link link--light" href={STORY_URL}>Read Hearth on The Creative Panel →</a>
+				</p>
+				<p class="hand foot__spell">Opened this with “Speculum Aperi”? Welcome, friend. Say hi to Denover for us.</p>
+				<p class="foot__legal">© 2026 Joel Green · <a href="/credits/">Photographs via Pexels and Wikimedia Commons</a></p>
+			</div>
+		</footer>
+
+		<style>
+			/* Ribbon: the top line, like a sign in the window */
+			.ribbon { background: var(--night); color: var(--cream); font-size: 15px; font-weight: 500; }
+			.ribbon p { margin: 0; display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 40px; text-align: center; }
+			.ribbon svg { width: 12px; height: 12px; fill: var(--fuchsia); flex: none; }
+			.ribbon--notice { background: var(--fuchsia); color: var(--ink); }
+			.ribbon--notice svg { fill: var(--ink); }
+			.ribbon--notice a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 40px; }
+			.open--closed .open__dot { background: var(--fuchsia); box-shadow: 0 0 12px var(--fuchsia); }
+			.delay { margin: 0; padding: 1rem 1.2rem; border-left: 4px solid var(--fuchsia); background: var(--cream-2); border-radius: 0 12px 12px 0; font-size: 17px !important; color: var(--ink) !important; }
+			.pies__also { font-size: 16px !important; }
+			.pies__photo .pies__img--photo { mix-blend-mode: normal; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 3px solid var(--ink); }
+			.hours__closed { margin: 0 0 1rem; font-weight: 600; color: var(--fuchsia-ink); }
+			.foot__spell { color: var(--fuchsia); font-size: 24px; }
+			.notice { padding-block: 4rem 0; }
+			.notice__card { max-width: 760px; margin-inline: auto; background: #f3ead6; color: var(--ink); padding: clamp(1.5rem, 4vw, 3rem); border-radius: 6px; box-shadow: 0 1px 0 var(--line), 0 18px 40px rgba(43, 30, 47, .12); transform: rotate(-.6deg); position: relative; }
+			.notice__card::before { content: ""; position: absolute; top: -10px; left: 50%; width: 90px; height: 22px; margin-left: -45px; background: color-mix(in oklab, var(--cyan) 45%, white); opacity: .8; transform: rotate(2deg); }
+			.notice__hi { font: 700 30px/1.1 "Caveat", cursive; margin-bottom: 1rem; }
+			.notice__card p { margin: 0 0 1rem; font-size: 18px; line-height: 1.7; }
+			.notice__card p:last-child { margin-bottom: 0; }
+
+			/* Header */
+			.top { position: sticky; top: 0; z-index: 20; background: color-mix(in oklab, var(--cream) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+			.top__in { display: flex; align-items: center; gap: 1.25rem; min-height: 72px; }
+			.brand { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; font-size: 30px; margin-right: auto; }
+			.brand__name { font: 600 23px/1 var(--font-display); letter-spacing: -0.01em; font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.brand__name small { font-size: 15px; font-style: italic; margin-right: .1em; }
+			.top__nav { display: flex; gap: .15rem; }
+			.top__nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .8rem; border-radius: 999px; text-decoration: none; font-weight: 500; }
+			.top__nav a:hover { background: var(--cream-2); }
+			@media (max-width: 899px) { .top__nav { display: none; } }
+			@media (max-width: 479px) { .brand__name small { display: none; } .brand__name { font-size: 19px; } .top__cta { padding: 0 1rem; font-size: 15px; } }
+
+			/* Buttons on dark */
+			.btn--glow { background: var(--ember); color: var(--ink); font-weight: 700; }
+			.btn--glow:hover { box-shadow: 0 0 0 4px rgba(240, 171, 252, .3), 0 0 28px rgba(34, 211, 238, .5); }
+			.btn--line { color: var(--cream); box-shadow: inset 0 0 0 2px rgba(255, 248, 239, .7); }
+			.btn--line:hover { background: rgba(255, 248, 239, .1); }
+
+			/* Handwritten accents (chalk and notes) */
+			.hand { font-family: "Caveat", cursive; font-weight: 700; font-size: 26px; line-height: 1.1; margin: 0; }
+
+			/* Hero */
+			.hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 85% 10%, #3a2442 0%, var(--night) 55%); color: var(--cream); }
+			.sky { position: absolute; inset: 0; pointer-events: none; }
+			.twinkle { position: absolute; fill: var(--fuchsia); opacity: .8; animation: twinkle 3.6s ease-in-out infinite; }
+			.twinkle:nth-child(even) { fill: var(--cyan); }
+			@keyframes twinkle { 0%, 100% { transform: scale(.7); opacity: .35; } 50% { transform: scale(1.1); opacity: .95; } }
+			@media (prefers-reduced-motion: reduce) { .twinkle { animation: none; } }
+			.hero__in { position: relative; display: grid; gap: 2.5rem; padding-block: 3.5rem 4.5rem; align-items: center; }
+			@media (min-width: 900px) { .hero__in { grid-template-columns: 1.1fr .9fr; gap: 4rem; padding-block: 5rem 6rem; } }
+			.hero__text { display: grid; gap: 1.2rem; }
+			.hero .hand { color: var(--cyan); }
+			.hero h1 { font-size: clamp(42px, 6vw, 78px); line-height: .98; font-weight: 600; font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.hero__lead { margin: 0; font-size: 20px; color: rgba(255, 248, 239, .88); max-width: 44ch; }
+			.hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .4rem; }
+			.open { display: inline-flex; align-items: center; gap: .55rem; margin: .4rem 0 0; font-size: 15px; color: rgba(255, 248, 239, .82); }
+			.open__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+			.hero__photo { margin: 0; position: relative; }
+			.hero__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 24px 24px; box-shadow: 0 0 0 4px var(--night), 0 0 0 7px var(--fuchsia), 0 0 60px rgba(240, 171, 252, .35); }
+			@media (max-width: 899px) { .hero__photo { max-width: 420px; margin-inline: auto; } }
+			.badge { position: absolute; left: -12px; bottom: 28px; display: grid; gap: .1rem; padding: .7rem 1rem; background: var(--cream); color: var(--ink); border-radius: 16px; transform: rotate(-4deg); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+			.badge .hand { font-size: 20px; color: var(--fuchsia-ink); }
+			.badge b { font: 700 26px/1 var(--font-display); }
+
+			/* Section heads */
+			.head { display: grid; gap: .6rem; margin-bottom: 2.25rem; }
+			.head h2, .pies h2, .special h2, .visit h2 { font-size: clamp(34px, 4vw, 52px); line-height: 1.04; font-variation-settings: "SOFT" 100, "WONK" 1; }
+
+			/* Fresh from the hearth: arched windows */
+			.fresh { padding-block: 5rem 4.5rem; }
+			.fresh__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(2, 1fr); }
+			@media (min-width: 900px) { .fresh__grid { grid-template-columns: repeat(4, 1fr); } }
+			.fresh__item { display: grid; gap: .8rem; text-decoration: none; }
+			.fresh__photo { display: block; overflow: hidden; border-radius: 999px 999px 18px 18px; border: 3px solid var(--ink); }
+			.fresh__photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; transition: transform .6s ease; }
+			.fresh__item:hover .fresh__photo img { transform: scale(1.04); }
+			.fresh__name { font: 600 21px/1.15 var(--font-display); text-align: center; }
+			.fresh__item:hover .fresh__name { color: var(--fuchsia-ink); }
+
+			/* The menu board: a chalkboard in night plum */
+			.board { background: var(--night); color: var(--cream); padding-block: 5rem; background-image: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px); background-size: 18px 18px; }
+			.board__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 2.5rem; padding-bottom: 1.25rem; border-bottom: 2px dashed rgba(255, 248, 239, .25); }
+			.board h2 { font-size: clamp(44px, 6vw, 72px); line-height: 1; font-style: italic; font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.board__note { display: inline-flex; align-items: center; gap: .4rem; color: var(--fuchsia); }
+			.board__note svg { width: 18px; height: 18px; fill: var(--cyan); }
+			.board__cols { display: grid; gap: 2.5rem 4rem; }
+			@media (min-width: 760px) { .board__cols { grid-template-columns: 1fr 1fr; } }
+			@media (min-width: 1100px) { .board__cols { grid-template-columns: repeat(3, 1fr); } }
+			.board__group h3 { font-family: "Caveat", cursive; font-weight: 700; font-size: 32px; color: var(--cyan); margin-bottom: .6rem; }
+			.board__group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .85rem; }
+			.row { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: .5rem; }
+			.row__name { font-weight: 600; font-size: 18px; display: inline-flex; align-items: center; gap: .35rem; }
+			.row__star { width: 13px; height: 13px; fill: var(--fuchsia); flex: none; }
+			.row__dots { border-bottom: 2px dotted rgba(255, 248, 239, .35); transform: translateY(-5px); }
+			.row__price { font-family: var(--font-display); font-weight: 600; font-size: 19px; font-variant-numeric: tabular-nums; }
+			.row__note { grid-column: 1 / -1; font-size: 15px; color: rgba(255, 248, 239, .72); }
+
+			/* Order a pie */
+			.pies { display: grid; gap: 2.5rem; align-items: center; padding-block: 5.5rem; }
+			@media (min-width: 900px) { .pies { grid-template-columns: .9fr 1.1fr; gap: 4rem; } }
+			.pies__photo { margin: 0; position: relative; }
+			.pies__photo::before { content: ""; position: absolute; inset: 8% 8%; border-radius: 50%; background: var(--ember); opacity: .45; filter: blur(30px); }
+			.pies__photo img { position: relative; width: 100%; mix-blend-mode: multiply; }
+			.pies__text { display: grid; gap: 1.1rem; }
+			.pies__text > p { margin: 0; font-size: 19px; color: var(--ink-2); max-width: 48ch; }
+			.steps { margin: .25rem 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: .7rem; }
+			.steps li { counter-increment: s; display: flex; gap: .8rem; align-items: center; font-size: 18px; }
+			.steps li::before { content: counter(s); display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--fuchsia); color: var(--ink); font: 700 17px/1 var(--font-display); }
+			.pies__price { display: inline-flex; align-items: baseline; gap: .7rem; font: 600 40px/1 var(--font-display); color: var(--ink) !important; }
+			.pies__price span { font: 600 14px/1 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--fuchsia-ink); }
+
+			/* Around the Emberstone: the carousel */
+			.carousel { padding-block: 1rem 5.5rem; }
+			.carousel__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 2rem; }
+			.carousel__head > div:first-child { display: grid; gap: .6rem; }
+			.carousel__head { align-items: end; }
+			.carousel h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.05; font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.feed__toggle { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--cream); color: var(--ink); font: 600 15px/1 var(--font-text); cursor: pointer; transition: background-color .2s, transform .15s; }
+			.feed__toggle:hover { background: var(--fuchsia); }
+			.feed__toggle:active { transform: scale(.96); }
+			.feed__icon { width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+			.feed__toggle[aria-pressed="true"] .feed__icon { width: 0; height: 0; border-inline: 0; border-left: 10px solid currentColor; border-block: 6px solid transparent; }
+			.feed { overflow: hidden; padding-block: .5rem 1.25rem; mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent); }
+			.feed__belt { display: flex; width: max-content; animation: feed 70s linear infinite; }
+			.feed:hover .feed__belt, .feed:focus-within .feed__belt, .feed--paused .feed__belt { animation-play-state: paused; }
+			.feed__list { list-style: none; margin: 0; padding: 0 10px 0 0; display: flex; gap: 10px; }
+			.feed__list .post { width: min(280px, 64vw); flex: none; }
+			@keyframes feed { to { transform: translateX(-50%); } }
+			@media (prefers-reduced-motion: reduce) {
+				.feed { overflow-x: auto; mask-image: none; }
+				.feed__belt { animation: none; }
+				.feed__list[aria-hidden] { display: none; }
+				.feed__list { padding-inline: clamp(20px, 5vw, 48px); }
+				.feed__toggle { display: none; }
+			}
+			.post { position: relative; scroll-snap-align: start; overflow: hidden; border-radius: 14px; aspect-ratio: 1; background: var(--night); outline-offset: 3px; }
+			.post img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+			.post__cap { position: absolute; inset: auto 0 0 0; margin: 0; padding: 2.5rem 1rem 1rem; color: #fff; font-size: 15px; line-height: 1.4; background: linear-gradient(to top, rgba(36, 24, 42, .92), rgba(36, 24, 42, 0)); opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
+			.post:hover img, .post:focus-visible img { transform: scale(1.05); }
+			.post:hover .post__cap, .post:focus-visible .post__cap, .post:focus-within .post__cap { opacity: 1; transform: none; }
+			@media (hover: none) { .post__cap { opacity: 1; transform: none; } }
+
+
+			/* Motion: the hero rises in once; "Hearth!" flares when it comes into view; charmed stars glint */
+			@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+			.rise { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+			.rise--late { animation-delay: .18s; }
+			.spell { background-size: 200% 100% !important; background-image: linear-gradient(100deg, var(--cyan) 0%, var(--fuchsia) 40%, #fff 50%, var(--fuchsia) 60%, var(--cyan) 100%) !important; background-position: 100% 0; }
+			.spell.is-lit { animation: flare 1.8s ease-out both; }
+			@keyframes flare {
+				0% { background-position: 100% 0; transform: scale(.96); filter: drop-shadow(0 0 0 rgba(240, 171, 252, 0)); }
+				45% { transform: scale(1.04); filter: drop-shadow(0 0 28px rgba(240, 171, 252, .75)); }
+				100% { background-position: 0 0; transform: none; filter: drop-shadow(0 0 18px rgba(240, 171, 252, .35)); }
+			}
+			.row__star, .board__note svg { animation: glint 4s ease-in-out infinite; transform-origin: center; }
+			.board__group:nth-child(2n) .row__star { animation-delay: 1.3s; }
+			.board__group:nth-child(3n) .row__star { animation-delay: 2.6s; }
+			@keyframes glint { 0%, 80%, 100% { transform: scale(1) rotate(0); opacity: .85; } 88% { transform: scale(1.45) rotate(45deg); opacity: 1; } }
+			@media (prefers-reduced-motion: reduce) {
+				.rise, .spell.is-lit, .row__star, .board__note svg { animation: none; }
+				.spell { background-position: 0 0; }
+			}
+
+
+			/* The awning: cyan and fuchsia stripes with a scalloped edge, hanging under the header */
+			.awning { position: absolute; left: 0; right: 0; top: 100%; height: 22px; pointer-events: none; background: repeating-linear-gradient(90deg, var(--cyan) 0 28px, var(--fuchsia) 28px 56px); -webkit-mask: linear-gradient(#000 0 0) top / 100% 8px no-repeat, radial-gradient(circle at 50% 0, #000 13.5px, transparent 14px) 0 0 / 28px 22px repeat-x; mask: linear-gradient(#000 0 0) top / 100% 8px no-repeat, radial-gradient(circle at 50% 0, #000 13.5px, transparent 14px) 0 0 / 28px 22px repeat-x; filter: drop-shadow(0 3px 2px rgba(43, 30, 47, .18)); }
+			.top { position: sticky; }
+
+			/* Kraft-paper tags: prices and tray times */
+			.tag { display: inline-grid; place-items: center; padding: .3rem .65rem .3rem 1.05rem; background: #d9b98c; color: #3a2a1c; font: 700 16px/1 var(--font-display); font-variant-numeric: tabular-nums; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); position: relative; }
+			.tag::before { content: ""; position: absolute; left: 6px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--cream); }
+			.board .row__price { background: #d9b98c; color: #3a2a1c; padding: .2rem .55rem .2rem .95rem; font-size: 17px; clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%); position: relative; transform: rotate(-1.5deg); }
+			.board .row__price::before { content: ""; position: absolute; left: 5px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--night); }
+			.board .row:nth-child(even) .row__price { transform: rotate(1.2deg); }
+
+			/* A faint dusting of flour on the cream grounds */
+			body { background-image: radial-gradient(rgba(43, 30, 47, .035) 1px, transparent 1.4px), radial-gradient(rgba(43, 30, 47, .025) 1px, transparent 1.4px); background-size: 23px 23px, 37px 37px; background-position: 0 0, 11px 17px; }
+
+			/* "Baked fresh daily" stamp on the hero photo */
+			.stamp { position: absolute; right: -18px; top: 22px; width: 118px; height: 118px; transform: rotate(10deg); }
+			.stamp circle { fill: var(--cream); stroke: var(--fuchsia-ink); stroke-width: 2; stroke-dasharray: 3 3; }
+			.stamp text { fill: var(--fuchsia-ink); font: 700 11.5px/1 var(--font-text); letter-spacing: .14em; }
+			.stamp .stamp__big { font: 700 19px/1 var(--font-display); letter-spacing: .04em; }
+			.stamp__ring { transform-origin: 60px 60px; animation: stamp-spin 24s linear infinite; }
+			@keyframes stamp-spin { to { transform: rotate(360deg); } }
+			@media (prefers-reduced-motion: reduce) { .stamp__ring { animation: none; } }
+			@media (max-width: 899px) { .stamp { right: -8px; width: 96px; height: 96px; } }
+
+			/* Today's bake */
+			.bake { padding-block: 4.5rem 0; }
+			.bake__head { display: grid; gap: .6rem; margin-bottom: 1.75rem; }
+			.bake h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.05; font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.bake__list { list-style: none; margin: 0; padding: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: 1rem 2rem; border-top: 2px dashed var(--line); }
+			.bake__item { display: inline-flex; align-items: center; gap: .7rem; font-size: 18px; font-weight: 600; }
+			.bake__also { font-weight: 400; color: var(--ink-2); }
+			.bake__item--end .hand { color: var(--fuchsia-ink); font-size: 26px; }
+
+			/* Dietary markers */
+			
+			.row__diet { grid-column: 1 / -1; grid-row: 3; display: inline-flex; gap: .3rem; margin-top: .35rem; }
+			.diet { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 .3rem; border-radius: 999px; border: 1.5px solid currentColor; font: 700 10.5px/1 var(--font-text); letter-spacing: .04em; text-decoration: none; cursor: help; opacity: .9; }
+			.board__legend { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.4rem; margin: .25rem 0 0; font-size: 15px; color: rgba(255, 248, 239, .82); }
+			.board__legend > span { display: inline-flex; align-items: center; gap: .4rem; }
+			.board__newt { color: var(--cyan) !important; font-size: 22px !important; }
+
+			/* Custom orders */
+			.orders { padding-block: 1rem 5.5rem; }
+			.orders__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
+			@media (min-width: 700px) { .orders__grid { grid-template-columns: 1fr 1fr; } }
+			@media (min-width: 1100px) { .orders__grid { grid-template-columns: repeat(4, 1fr); } }
+			.order { position: relative; display: grid; gap: .6rem; align-content: start; padding: 1.6rem 1.4rem 1.5rem; background: #fffdf8; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--fuchsia); transition: transform .2s, box-shadow .2s; }
+			.order:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--cyan); }
+			.order .tag { justify-self: start; }
+			.order h3 { font: 600 24px/1.1 var(--font-display); font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.order p { margin: 0; color: var(--ink-2); font-size: 16px; }
+			.orders__how { margin: 1.75rem 0 0; font-size: 18px; color: var(--ink-2); }
+			.orders__how b { color: var(--ink); }
+
+			/* Our witch */
+			.witch { background: var(--ink); color: var(--cream); padding-block: 5.5rem; position: relative; overflow: hidden; }
+			.witch__in { display: grid; gap: 2.5rem; align-items: center; }
+			@media (min-width: 900px) { .witch__in { grid-template-columns: 1.15fr .85fr; gap: 4rem; } }
+			.witch__text { display: grid; gap: 1.1rem; }
+			.witch h2 { font-size: clamp(34px, 4vw, 52px); line-height: 1.04; font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.witch p { margin: 0; font-size: 19px; color: rgba(255, 248, 239, .88); max-width: 52ch; }
+			.witch .spell { font: italic 600 clamp(48px, 6vw, 80px)/1 var(--font-display); background: var(--ember); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(240, 171, 252, .35)); font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.label--light { color: var(--cyan); }
+			.witch__photo { margin: 0; }
+			.witch__photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 4px var(--ink), 0 0 0 7px var(--cyan), 0 0 60px rgba(34, 211, 238, .3); }
+
+			/* The house special */
+			.special { display: grid; gap: 2.5rem; align-items: center; padding-block: 5.5rem 4rem; }
+			@media (min-width: 900px) { .special { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+			.special__photo { margin: 0; }
+			.special__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px; border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--cyan); }
+			.special__text { display: grid; gap: 1rem; }
+			.special__text > p { margin: 0; font-size: 19px; color: var(--ink-2); max-width: 46ch; }
+			.special__text > .special__aside { color: var(--fuchsia-ink); font-size: 28px; }
+
+			/* Visit */
+			.visit { padding-block: 4rem 6rem; }
+			.visit__in { display: grid; gap: 3rem; align-items: end; }
+			@media (min-width: 900px) { .visit__in { grid-template-columns: 1.2fr .8fr; gap: 4rem; } }
+			.visit__place { margin: 1.25rem 0 1rem; font: 600 clamp(46px, 7vw, 92px)/0.98 var(--font-display); letter-spacing: -0.03em; background: var(--ember); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.5px var(--ink); font-variation-settings: "SOFT" 100, "WONK" 1; }
+			.visit__how { margin: 0; font-size: 19px; color: var(--ink-2); max-width: 46ch; }
+			.hours { background: var(--cream-2); border-radius: 24px; padding: 2rem; border: 2px solid var(--ink); }
+			.hours h3 { font-family: "Caveat", cursive; font-weight: 700; font-size: 32px; color: var(--fuchsia-ink); margin-bottom: .75rem; }
+			.hours dl { margin: 0; display: grid; gap: .8rem; }
+			.hours__row { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+			.hours__row:last-child { border-bottom: 0; padding-bottom: 0; }
+			.hours dt { font-weight: 600; }
+			.hours dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+			/* Footer */
+			.foot { background: var(--night); color: var(--cream); padding-block: 3.5rem 2.5rem; }
+			.foot__in { display: grid; gap: 1.25rem; }
+			.foot__brand { display: flex; align-items: center; gap: .55rem; font: 600 26px/1 var(--font-display); }
+			.foot__story { margin: 0; font-size: 18px; max-width: 60ch; color: rgba(255, 248, 239, .9); }
+			.foot__story .link { display: inline-flex; align-items: center; min-height: 44px; }
+			.link--light { color: var(--cyan); text-decoration-color: var(--fuchsia); }
+			.link--light:hover { color: var(--fuchsia); }
+			.foot__legal { margin: 0; padding-top: 1.25rem; border-top: 1px solid rgba(255, 248, 239, .15); font-size: 14px; color: rgba(255, 248, 239, .75); }
+			.foot__legal a { display: inline-flex; align-items: center; min-height: 44px; }
+		</style>
+		<script>
+			// The feed: a pause/play button (the strip also pauses on hover and focus, in CSS)
+			for (const btn of document.querySelectorAll('[data-feed-toggle]')) {
+				const feed = btn.closest('.carousel').querySelector('.feed');
+				const label = btn.querySelector('[data-feed-label]');
+				btn.addEventListener('click', () => {
+					const paused = feed.classList.toggle('feed--paused');
+					btn.setAttribute('aria-pressed', String(paused));
+					label.textContent = paused ? 'Play' : 'Pause';
+				});
+			}
+			// "Hearth!" flares once, the first time it scrolls into view
+			const spell = document.querySelector('[data-flare]');
+			if (spell && 'IntersectionObserver' in window) {
+				const io = new IntersectionObserver((entries) => {
+					if (entries.some((e) => e.isIntersecting)) { spell.classList.add('is-lit'); io.disconnect(); }
+				}, { threshold: 0.6 });
+				io.observe(spell);
+			} else if (spell) spell.classList.add('is-lit');
+		</script>
+	</body>
+</html>
