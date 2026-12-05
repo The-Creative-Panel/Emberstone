@@ -138,7 +138,7 @@ const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={new URL('/img/hearth.jpg', Astro.site)} />
 		<meta name="twitter:card" content="summary_large_image" />
-		<!-- Analytics (Google Consent Mode v2, then Tag Manager GTM-NZGNGL9F for GA4). Same consent rules as
+		<!-- Analytics (Google Consent Mode v2, then Tag Manager: the blog's GTM-N8BKT96D for GA4, and GTM-NZGNGL9F). Same consent rules as
 		     joelgreen.studio: in the EEA, UK and Switzerland analytics stays off (cookieless pings only),
 		     elsewhere it's on unless the browser sends Global Privacy Control. No ads. Live domain only. -->
 		<script is:inline>
@@ -152,10 +152,13 @@ const ember = 'M16 3c1.8 5 7.8 7.9 7.8 14.9A7.8 7.8 0 0 1 8.2 17.9c0-3.6 1.9-5.9
 				gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: gpc ? "denied" : "granted" });
 				gtag("js", new Date());
 				dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-				var s = document.createElement("script");
-				s.async = true;
-				s.src = "https://www.googletagmanager.com/gtm.js?id=GTM-NZGNGL9F";
-				document.head.appendChild(s);
+				// GTM-N8BKT96D is joelgreen.studio's container, which carries the GA4 tag (G-5Z2XQM0X8P)
+				["GTM-N8BKT96D", "GTM-NZGNGL9F"].forEach(function (id) {
+					var s = document.createElement("script");
+					s.async = true;
+					s.src = "https://www.googletagmanager.com/gtm.js?id=" + id;
+					document.head.appendChild(s);
+				});
 			})();
 		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
